@@ -246,22 +246,22 @@ Let's trace through a real session:
 
 ```elixir
 # Start the engine
-{:ok, _} = Zed.CoreA.start_link(data_dir: "data")
+{:ok, _} = Zed.Engine.start_link(data_dir: "data")
 
 # Write some data
-:ok = Zed.CoreA.put("user:1", "Alice")
-:ok = Zed.CoreA.put("user:2", "Bob")
-:ok = Zed.CoreA.put("user:3", "Charlie")
+:ok = Zed.Engine.put("user:1", "Alice")
+:ok = Zed.Engine.put("user:2", "Bob")
+:ok = Zed.Engine.put("user:3", "Charlie")
 
 # Get a snapshot for reading
-{:ok, snapshot} = Zed.CoreA.get_snapshot()
+{:ok, snapshot} = Zed.Engine.get_snapshot()
 
 # Read values
 {:ok, "Alice"} = Zed.Reader.get(snapshot, "user:1", data_dir: "data")
 
 # Delete and verify
-:ok = Zed.CoreA.delete("user:2")
-{:ok, snapshot2} = Zed.CoreA.get_snapshot()
+:ok = Zed.Engine.delete("user:2")
+{:ok, snapshot2} = Zed.Engine.get_snapshot()
 :not_found = Zed.Reader.get(snapshot2, "user:2", data_dir: "data")
 ```
 
@@ -296,7 +296,7 @@ You can see:
 | `Zed.Snapshot` | 150 | Immutable index copies |
 | `Zed.Recovery` | 255 | Crash recovery & validation |
 | `Zed.Reader` | 80 | Snapshot-based reads |
-| `Zed.CoreA` | 280 | GenServer orchestration |
+| `Zed.Engine` | 280 | GenServer orchestration |
 
 **Total: ~1,300 lines** for a production-ready write engine with:
 - ✅ ACID durability (fsync after each write)

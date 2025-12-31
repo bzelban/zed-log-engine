@@ -9,28 +9,28 @@ defmodule Zed do
 
   ## Components
 
-  - `Zed.CoreA` - Write engine (GenServer)
+  - `Zed.Engine` - Write engine (GenServer)
   - `Zed.Reader` - Read path (uses snapshots)
   - `Zed.Snapshot` - Immutable index snapshots
   - `Zed.Recovery` - Crash recovery
 
   ## Quick Start
 
-      # Start Core A
-      {:ok, _pid} = Zed.CoreA.start_link(data_dir: "data")
+      # Start Zed Engine
+      {:ok, _pid} = Zed.Engine.start_link(data_dir: "data")
 
       # Write data
-      :ok = Zed.CoreA.put("key1", "value1")
-      :ok = Zed.CoreA.put("key2", "value2")
+      :ok = Zed.Engine.put("key1", "value1")
+      :ok = Zed.Engine.put("key2", "value2")
 
       # Get snapshot for reading
-      {:ok, snapshot} = Zed.CoreA.get_snapshot()
+      {:ok, snapshot} = Zed.Engine.get_snapshot()
 
       # Read data
       {:ok, value} = Zed.Reader.get(snapshot, "key1", data_dir: "data")
 
       # Delete data
-      :ok = Zed.CoreA.delete("key1")
+      :ok = Zed.Engine.delete("key1")
 
   ## Disk Format
 
@@ -41,7 +41,7 @@ defmodule Zed do
 
   ## Architecture
 
-  - Single writer (Core A)
+  - Single writer (Zed Engine)
   - Multiple readers (via snapshots)
   - Append-only segments
   - Automatic segment rotation
@@ -49,27 +49,27 @@ defmodule Zed do
   """
 
   @doc """
-  Convenience function to start Core A with default options.
+  Convenience function to start Zed Engine with default options.
   """
-  defdelegate start_link(opts), to: Zed.CoreA
+  defdelegate start_link(opts), to: Zed.Engine
 
   @doc """
   Writes a key-value pair.
   """
-  defdelegate put(key, value), to: Zed.CoreA
+  defdelegate put(key, value), to: Zed.Engine
 
   @doc """
   Deletes a key.
   """
-  defdelegate delete(key), to: Zed.CoreA
+  defdelegate delete(key), to: Zed.Engine
 
   @doc """
   Gets the current snapshot.
   """
-  defdelegate get_snapshot(), to: Zed.CoreA
+  defdelegate get_snapshot(), to: Zed.Engine
 
   @doc """
   Creates a new snapshot.
   """
-  defdelegate snapshot(), to: Zed.CoreA
+  defdelegate snapshot(), to: Zed.Engine
 end

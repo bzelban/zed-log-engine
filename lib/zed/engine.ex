@@ -1,8 +1,8 @@
-defmodule Zed.CoreA do
+defmodule Zed.Engine do
   @moduledoc """
-  Core A - The Write Engine for ZED Storage.
+  Zed Engine - The Write Engine for ZED Storage.
 
-  Core A is a GenServer that:
+  Zed Engine is a GenServer that:
   - Receives write commands from Pipe (FIFO order)
   - Appends records to segment files
   - Maintains in-memory index
@@ -10,7 +10,7 @@ defmodule Zed.CoreA do
   - Produces snapshots
   - Performs crash recovery on startup
 
-  Core A does NOT answer read queries.
+  Zed Engine does NOT answer read queries.
   """
 
   use GenServer
@@ -47,7 +47,7 @@ defmodule Zed.CoreA do
   # ============================================================================
 
   @doc """
-  Starts the Core A GenServer.
+  Starts the Zed Engine GenServer.
 
   Options:
   - `:data_dir` - Required. Directory for segment and snapshot files.
@@ -110,7 +110,7 @@ defmodule Zed.CoreA do
   end
 
   @doc """
-  Gracefully stops the Core A server.
+  Gracefully stops the Zed Engine server.
   """
   @spec stop(GenServer.server()) :: :ok
   def stop(server \\ __MODULE__) do
@@ -127,7 +127,7 @@ defmodule Zed.CoreA do
     max_segment_size = Keyword.get(opts, :max_segment_size, @default_max_segment_size)
     snapshot_interval = Keyword.get(opts, :snapshot_interval, @default_snapshot_interval)
 
-    Logger.info("Core A starting with data_dir: #{data_dir}")
+    Logger.info("Zed Engine starting with data_dir: #{data_dir}")
 
     # Ensure data directory exists
     :ok = ensure_data_dir(data_dir)
@@ -204,7 +204,7 @@ defmodule Zed.CoreA do
 
   @impl true
   def terminate(reason, state) do
-    Logger.info("Core A terminating: #{inspect(reason)}")
+    Logger.info("Zed Engine terminating: #{inspect(reason)}")
 
     # Close current segment
     if state.current_segment do

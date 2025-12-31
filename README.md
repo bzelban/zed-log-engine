@@ -4,7 +4,7 @@ Elixir/BEAM based, single-writer, append-only storage engine.
 
 ## Features
 
-- **Single Writer (Core A)**: All writes are processed via a GenServer in FIFO order.
+- **Single Writer (Zed Engine)**: All writes are processed via a GenServer in FIFO order.
 - **Append-Only Segments**: Immutable segment files, 32-byte header.
 - **CRC32 Validation**: Checksum verification for every record.
 - **Crash Recovery**: Partially written records are truncated, index is rebuilt.
@@ -20,22 +20,22 @@ mix compile
 ## Usage
 
 ```elixir
-# Start Core A
-{:ok, _pid} = Zed.CoreA.start_link(data_dir: "data")
+# Start Zed Engine
+{:ok, _pid} = Zed.Engine.start_link(data_dir: "data")
 
 # Write data
-:ok = Zed.CoreA.put("user:1", "Alice")
-:ok = Zed.CoreA.put("user:2", "Bob")
+:ok = Zed.Engine.put("user:1", "Alice")
+:ok = Zed.Engine.put("user:2", "Bob")
 
 # Get snapshot (for reading)
-{:ok, snapshot} = Zed.CoreA.get_snapshot()
+{:ok, snapshot} = Zed.Engine.get_snapshot()
 
 # Read data
 {:ok, value} = Zed.Reader.get(snapshot, "user:1", data_dir: "data")
 # => {:ok, "Alice"}
 
 # Delete data
-:ok = Zed.CoreA.delete("user:1")
+:ok = Zed.Engine.delete("user:1")
 ```
 
 ## Disk Format
@@ -76,7 +76,7 @@ mix test
 
 ```
 ┌─────────────────────────────────────────────────┐
-│                   Core A                        │
+│                  Zed Engine                     │
 │            (GenServer - Write Engine)           │
 ├─────────────────────────────────────────────────┤
 │  ┌─────────┐  ┌─────────┐  ┌─────────────────┐  │
