@@ -1,54 +1,54 @@
-# ZED Storage Engine
+# Zed Log Engine
 
-Elixir/BEAM tabanlı, tek-writer, append-only storage engine.
+Elixir/BEAM based, single-writer, append-only storage engine.
 
-## Özellikler
+## Features
 
-- **Tek Writer (Core A)**: Tüm yazmalar GenServer üzerinden FIFO sırayla işlenir
-- **Append-Only Segments**: Değişmez segment dosyaları, 32-byte header
-- **CRC32 Validation**: Her record için checksum kontrolü
-- **Crash Recovery**: Yarım yazılmış record'lar truncate edilir, index rebuild edilir
-- **Snapshot-Based Reads**: Yazmaları bloke etmeden paralel okuma
+- **Single Writer (Core A)**: All writes are processed via a GenServer in FIFO order.
+- **Append-Only Segments**: Immutable segment files, 32-byte header.
+- **CRC32 Validation**: Checksum verification for every record.
+- **Crash Recovery**: Partially written records are truncated, index is rebuilt.
+- **Snapshot-Based Reads**: Parallel reading without blocking writes.
 
-## Kurulum
+## Installation
 
 ```bash
 mix deps.get
 mix compile
 ```
 
-## Kullanım
+## Usage
 
 ```elixir
-# Core A başlat
+# Start Core A
 {:ok, _pid} = Zed.CoreA.start_link(data_dir: "data")
 
-# Veri yaz
+# Write data
 :ok = Zed.CoreA.put("user:1", "Alice")
 :ok = Zed.CoreA.put("user:2", "Bob")
 
-# Snapshot al (read için)
+# Get snapshot (for reading)
 {:ok, snapshot} = Zed.CoreA.get_snapshot()
 
-# Veri oku
+# Read data
 {:ok, value} = Zed.Reader.get(snapshot, "user:1", data_dir: "data")
 # => {:ok, "Alice"}
 
-# Veri sil
+# Delete data
 :ok = Zed.CoreA.delete("user:1")
 ```
 
 ## Disk Format
 
-### Segment Dosyası (`segment_XXXXX.zed`)
+### Segment File (`segment_XXXXX.zed`)
 
 ```
 [32-byte Header][Record 1][Record 2]...
 ```
 
 **Header (32 bytes)**
-| Alan | Byte | Açıklama |
-|------|------|----------|
+| Field | Byte | Description |
+|-------|------|-------------|
 | magic | 4 | "ZED1" |
 | format_version | 2 | uint16 |
 | header_size | 2 | uint16 |
@@ -57,8 +57,8 @@ mix compile
 | reserved | 12 | Future |
 
 **Record (13 bytes + key + value)**
-| Alan | Byte |
-|------|------|
+| Field | Byte |
+|-------|------|
 | record_magic | 1 (0xDB) |
 | record_version | 1 |
 | flags | 1 |
@@ -72,7 +72,7 @@ mix compile
 mix test
 ```
 
-## Mimari
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────┐
